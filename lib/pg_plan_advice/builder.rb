@@ -116,7 +116,10 @@ module PgPlanAdvice
     end
 
     def add_index(node_class, targets)
-      raise "invalid argument for index_scan/index_only_scan in #{targets}" unless targets.is_a?(Hash)
+      unless targets.is_a?(Hash)
+        raise InvalidAdviceError,
+              "invalid argument for index_scan/index_only_scan in #{targets}"
+      end
 
       @items << node_class.new(normalize(targets))
       self
