@@ -27,11 +27,13 @@ module PgPlanAdvice
         end
       end
 
-      def exec_main_query(*args, **kwargs, &blk)
+      def exec_main_query(async: false)
         return super unless plan_advice_value
+        # advice is set for the current transaction only, so an async query would run without it
+        return ::ActiveRecord::FutureResult.wrap(exec_main_query) if async
 
         klass.with_connection do |conn|
-          Execution.with_advice(conn, plan_advice_value.to_s) { super(*args, **kwargs, &blk) }
+          Execution.with_advice(conn, plan_advice_value.to_s) { super(async: false) }
         end
       end
     end
